@@ -114,12 +114,13 @@
       throw new Error('Open a saved record to search its field values.');
     }
 
-    // Read the record's own XML identity instead of guessing from its URL or
-    // a generic "type" field. Read only the selected body field's value.
+    // NetSuite returns the whole record as XML. Use its record identity and
+    // extract the selected body field without retaining the response.
     url.searchParams.set('xml', 'T');
     url.hash = '';
     const response = await window.fetch(url.href, {
-      credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(15000),
+      credentials: 'same-origin', mode: 'same-origin', cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error('NetSuite could not load the record details.');
     const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');

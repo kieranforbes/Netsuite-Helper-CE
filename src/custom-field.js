@@ -13,12 +13,15 @@
 
   async function readList(url, signal) {
     const response = await window.fetch(url.href, {
-      credentials: 'same-origin', mode: 'same-origin', cache: 'no-store', signal,
+      credentials: 'same-origin', mode: 'same-origin', redirect: 'manual', cache: 'no-store', signal,
     });
-    if (!response.ok || response.redirected) {
+    if (!response.ok) {
       throw new Error('NetSuite did not open the field list. Check your role’s customization permissions.');
     }
-    return new DOMParser().parseFromString(await response.text(), 'text/html');
+    // Template contents stay detached and inert while we inspect the list.
+    const template = document.createElement('template');
+    template.innerHTML = await response.text();
+    return template.content;
   }
 
   function findDefinition(page, fieldId, definitionPath, origin) {
